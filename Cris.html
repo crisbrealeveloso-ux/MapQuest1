@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Route Planner Pro</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+    }
+
+    .wrapper {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #38bdf8;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: 600;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 5px;
+        border-radius: 10px;
+        border: none;
+        background: #334155;
+        color: white;
+        outline: none;
+    }
+
+    input:focus {
+        border: 2px solid #38bdf8;
+    }
+
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background: #38bdf8;
+        color: #0f172a;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #0ea5e9;
+    }
+
+    .results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .result-box {
+        background: #334155;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .result-box h3 {
+        margin: 5px 0;
+        color: #38bdf8;
+    }
+
+    .error {
+        color: #f87171;
+        text-align: center;
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    <h1>🌍 Route Planner Pro</h1>
+
+    <div class="card">
+        <label>Starting Location</label>
+        <input type="text" id="start" placeholder="Enter starting point">
+
+        <label>Destination</label>
+        <input type="text" id="end" placeholder="Enter destination">
+
+        <button onclick="getRoute()">Find Route</button>
+
+        <div class="error" id="error"></div>
+    </div>
+
+    <div id="output" class="card" style="display:none;">
+        <h2 style="text-align:center;">📊 Route Details</h2>
+
+        <div class="results">
+            <div class="result-box">
+                <h3 id="fromText">-</h3>
+                <p>Start</p>
+            </div>
+
+            <div class="result-box">
+                <h3 id="toText">-</h3>
+                <p>Destination</p>
+            </div>
+
+            <div class="result-box">
+                <h3 id="distance">-</h3>
+                <p>Distance (km)</p>
+            </div>
+
+            <div class="result-box">
+                <h3 id="time">-</h3>
+                <p>Time (hrs)</p>
+            </div>
+
+            <div class="result-box">
+                <h3 id="fuel">-</h3>
+                <p>Fuel (L)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function getRoute() {
+    const start = document.getElementById("start").value;
+    const end = document.getElementById("end").value;
+    const error = document.getElementById("error");
+
+    error.innerText = "";
+
+    if (!start || !end) {
+        error.innerText = "⚠ Please fill in both fields!";
+        return;
+    }
+
+    const apiKey = "Ca04kVNLR7kqwbv8v7qMJMPBVKAcPUey";
+
+    try {
+        const res = await fetch(`https://www.mapquestapi.com/directions/v2/route?key=${apiKey}&from=${start}&to=${end}`);
+        const data = await res.json();
+
+        if (data.info.statuscode !== 0) {
+            throw new Error();
+        }
+
+        document.getElementById("output").style.display = "block";
+
+        document.getElementById("fromText").innerText = start;
+        document.getElementById("toText").innerText = end;
+
+        document.getElementById("distance").innerText =
+            (data.route.distance * 1.60934).toFixed(2);
+
+        document.getElementById("time").innerText =
+            (data.route.time / 3600).toFixed(2);
+
+        document.getElementById("fuel").innerText =
+            (data.route.fuelUsed * 3.78541).toFixed(2);
+
+    } catch {
+        error.innerText = "❌ Failed to get route. Check API key or locations.";
+    }
+}
+</script>
+
+</body>
+</html>
